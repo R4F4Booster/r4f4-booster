@@ -19,6 +19,8 @@ O Windows pode mostrar um aviso do SmartScreen, porque o programa ainda não tem
 - **Análise do PC:** peças, discos, travamentos, telas azuis, quedas de energia, drivers, vírus e rede. Mostra o motivo e o botão que corrige.
 - **Mostra antes o que vai mudar,** em palavras simples e com o detalhe técnico para quem quiser. Os ajustes podem ser desfeitos.
 - **Menos memória e menos programas rodando à toa,** sem desligar antivírus, firewall ou atualizações.
+- **Trocar o HD pelo SSD sem formatar:** copia o Windows, os programas e os arquivos para o disco novo. O antigo só é lido.
+- **Qual peça vale a pena trocar:** mede o uso por alguns dias, diz o que resolve e gera o orçamento em PDF.
 - **Jogos:** mede FPS e ping, prova se o ajuste ajudou e mostra onde o atraso nasce.
 - **Loja:** nota fiscal, certificado digital, impressora, pinpad, balança e banco de dados. E o pacote "Se este PC morrer hoje", para a loja voltar em outro computador.
 - **Atendimento:** laudo, ordem de serviço e garantia do serviço em PDF.
@@ -27,7 +29,9 @@ O diagnóstico é livre. Os consertos funcionam completos por 7 dias e depois pe
 
 ## Privacidade
 
-Nada é enviado sem a sua permissão. Quando você permite, vão só dados técnicos, sem nome, senha, arquivo ou número de série. O programa mostra exatamente o que sai, e você pode apagar.
+Os diagnósticos só são enviados com a sua permissão. Quando você permite, vão só dados técnicos, sem nome, senha, arquivo ou número de série. O programa mostra exatamente o que sai, e você pode apagar.
+
+Para contar os 7 dias de teste e ativar a chave, o programa registra no servidor da R4F4 um código embaralhado das peças do PC. Ele não contém nome, número de série nem arquivos.
 
 ## Contato
 
