@@ -22,8 +22,9 @@ O Windows pode mostrar um aviso do SmartScreen, porque o programa ainda não tem
 - **Trocar o HD pelo SSD sem formatar:** copia o Windows, os programas e os arquivos para o disco novo. O antigo só é lido.
 - **Qual peça vale a pena trocar:** mede o uso por alguns dias, diz o que resolve e gera o orçamento em PDF.
 - **Jogos:** mede FPS e ping, prova se o ajuste ajudou e mostra onde o atraso nasce.
-- **Loja:** nota fiscal, certificado digital, impressora, pinpad, balança e banco de dados. E o pacote "Se este PC morrer hoje", para a loja voltar em outro computador.
-- **Atendimento:** laudo, ordem de serviço e garantia do serviço em PDF.
+- **PC de balcão:** confere e conserta nota fiscal, certificado digital, impressora, pinpad, balança e banco de dados.
+- **Se este PC morrer hoje:** guarda o que se perderia e devolve tudo em outro computador.
+- **Laudo do PC em PDF,** com o seu nome e telefone.
 
 O diagnóstico é livre. Os consertos funcionam completos por 7 dias e depois pedem uma chave por PC.
 
