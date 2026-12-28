@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1710">
+<title>R4F4 — Painel de licenças</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"R4F4 Licencas","short_name":"R4F4 Admin","display":"standalone","background_color":"%230b1710","theme_color":"%230b1710","icons":[]}'>
+<style>
+  :root{--fundo:#070b08;--painel:#0f160f;--painel2:#152017;--borda:#28401f;--texto:#e6f4e4;--suave:#9bad9d;--verde:#35ce46;--neon:#65ff29;--rosa:#ff5577;--amarelo:#ffcf4d}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 80% -10%,#15271a 0%,transparent 55%),var(--fundo);color:var(--texto);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+  header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:2px solid var(--neon);background:linear-gradient(110deg,#101910,#090e0a);position:sticky;top:0;z-index:5}
+  header b{font:800 24px/1 "Oxanium","Segoe UI",sans-serif}header b i{color:var(--neon);font-style:normal}
+  header small{color:var(--suave)}
+  .sair{margin-left:auto;background:transparent;border:1px solid var(--borda);color:var(--suave);border-radius:8px;padding:8px 14px;cursor:pointer}
+  main{max-width:1150px;margin:0 auto;padding:20px}
+  .cartao{background:var(--painel);border:1px solid var(--borda);border-radius:12px;padding:18px;margin-bottom:18px}
+  h2{font:700 15px/1 "Oxanium","Segoe UI",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:var(--neon);margin:0 0 14px}
+  label{display:block;font-size:13px;color:var(--suave);margin:0 0 4px}
+  input,select{width:100%;background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:10px 12px;font:inherit}
+  .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+  button.prim{background:linear-gradient(135deg,var(--neon),var(--verde));color:#031003;border:0;border-radius:8px;padding:11px 18px;font:700 14px "Oxanium",sans-serif;cursor:pointer}
+  button.prim:hover{filter:brightness(1.1)}
+  .mini{background:transparent;border:1px solid var(--borda);color:var(--texto);border-radius:7px;padding:6px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+  .mini:hover{border-color:var(--neon);color:var(--neon)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--borda);vertical-align:middle}
+  th{color:var(--suave);font-weight:600;text-transform:uppercase;font-size:11.5px;letter-spacing:.5px}
+  .selo{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;border:1px solid}
+  .ok{color:var(--verde);border-color:#2cca4577}.off{color:var(--rosa);border-color:#ff557777}.livre{color:var(--suave);border-color:var(--borda)}.pend{color:var(--amarelo);border-color:#ffcf4d77}
+  .acoesrow{display:flex;gap:6px;flex-wrap:wrap}
+  .busca{max-width:280px}
+  .login{max-width:360px;margin:12vh auto;text-align:center}
+  .login .cartao{text-align:left}
+  .erro{color:var(--rosa);min-height:20px;font-size:13px;margin-top:8px}
+  .chavebox{background:var(--fundo);border:1px dashed var(--neon);border-radius:8px;padding:10px 12px;font-family:"Consolas",monospace;font-size:15px;color:var(--neon);display:flex;justify-content:space-between;gap:10px;align-items:center;margin:6px 0}
+  .dica{color:var(--suave);font-size:13px}
+  .topo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .conta{margin-left:auto;color:var(--suave);font-size:13px}
+  @media(max-width:720px){.esconde{display:none}td,th{padding:8px 6px}}
+</style>
+</head>
+<body>
+<div id="tela-login" class="login">
+  <header style="justify-content:center;border:0;background:none"><b>R<i>4</i>F<i>4</i></b></header>
+  <div class="cartao">
+    <h2>🔑 Painel de licenças</h2>
+    <label>Senha de administrador</label>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <div class="erro" id="login-erro"></div>
+    <button class="prim" id="btn-entrar" style="width:100%;margin-top:6px">Entrar</button>
+    <p class="dica" style="margin-top:12px">A senha fica só neste aparelho, nesta sessão. Use uma senha forte.</p>
+  </div>
+</div>
+
+<div id="tela-app" style="display:none">
+  <header>
+    <b>R<i>4</i>F<i>4</i></b><small>Painel de licenças</small>
+    <button class="sair" id="btn-sair">Sair</button>
+  </header>
+  <main>
+    <div class="cartao">
+      <h2>➕ Criar chaves</h2>
+      <div class="campos">
+        <div><label>Quantidade</label><input id="q-qtd" type="number" value="1" min="1" max="200"></div>
+        <div><label>Lote (opcional)</label><input id="q-lote" placeholder="ex.: loja-centro"></div>
+        <div><label>Prazo</label><select id="q-dias"><option value="">Sem prazo</option><option value="30">30 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="730">2 anos</option></select></div>
+        <div><label>Trocas de PC</label><input id="q-limite" type="number" value="1" min="1" max="9"></div>
+        <div><button class="prim" id="btn-criar">Gerar</button></div>
+      </div>
+      <div id="criadas"></div>
+    </div>
+
+    <div class="cartao">
+      <div class="topo">
+        <h2 style="margin:0">📋 Licenças</h2>
+        <input class="busca" id="busca" placeholder="Filtrar por final, lote, status...">
+        <button class="mini" id="btn-atualizar">↻ Atualizar</button>
+        <span class="conta" id="conta"></span>
+      </div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th>Final</th><th>Status</th><th>Prazo</th><th class="esconde">Lote</th><th>PC</th>
+          <th class="esconde">Trocas</th><th class="esconde">Criada</th><th class="esconde">Ativada</th><th class="esconde">Vista</th><th>Ações</th>
+        </tr></thead>
+        <tbody id="corpo"><tr><td colspan="10" class="dica">Carregando...</td></tr></tbody>
+      </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const FUNC = 'https://zsajoyvqtrytllibqiqm.supabase.co/functions/v1/admin';
+const $ = (s) => document.querySelector(s);
+let SENHA = sessionStorage.getItem('r4f4senha') || '';
+let LISTA = [];
+
+async function chamar(acao, extra) {
+  const r = await fetch(FUNC, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ senha: SENHA, acao, ...(extra||{}) }) });
+  let d = {}; try { d = await r.json(); } catch(_){}
+  if (r.status === 401) { throw new Error('senha'); }
+  if (!r.ok && !d.erro) throw new Error('rede');
+  return d;
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function dt(s){ if(!s) return '—'; const d=new Date(s); return isNaN(d)?'—':d.toLocaleDateString('pt-BR'); }
+function prazoTxt(l){ return l.dias ? l.dias+' dias' : 'Sem prazo'; }
+function statusDe(l){ if(l.cancelada) return ['Cancelada','off']; if(l.vinculado) return ['Ativa','ok']; return ['Livre','livre']; }
+
+function pintar(){
+  const f = ($('#busca').value||'').toLowerCase();
+  const arr = LISTA.filter(l => !f || (l.final+' '+(l.lote||'')+' '+statusDe(l)[0]).toLowerCase().includes(f));
+  $('#conta').textContent = arr.length + ' de ' + LISTA.length;
+  $('#corpo').innerHTML = arr.map(l => {
+    const [st,cls] = statusDe(l);
+    const acCancel = l.cancelada ? `<button class="mini" data-ac="reativar" data-id="${l.id}">Reativar</button>` : `<button class="mini" data-ac="cancelar" data-id="${l.id}">Cancelar</button>`;
+    return `<tr>
+      <td><b>${esc(l.final)}</b></td>
+      <td><span class="selo ${cls}">${st}</span></td>
+      <td>${esc(prazoTxt(l))}</td>
+      <td class="esconde">${esc(l.lote||'—')}</td>
+      <td>${l.vinculado?'🔗 vinculado':'—'}</td>
+      <td class="esconde">${l.transferencias||0}/${l.limite||1}</td>
+      <td class="esconde">${dt(l.criada)}</td>
+      <td class="esconde">${dt(l.ativada)}</td>
+      <td class="esconde">${dt(l.vista)}</td>
+      <td><div class="acoesrow">${acCancel}
+        <button class="mini" data-ac="liberar" data-id="${l.id}">Liberar PC</button>
+        <button class="mini" data-ac="prazo" data-id="${l.id}">Prazo</button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" class="dica">Nenhuma licença.</td></tr>';
+}
+
+async function carregar(){
+  try { const d = await chamar('listar'); LISTA = d.licencas||[]; pintar(); }
+  catch(e){ if(e.message==='senha'){ sair(); } else $('#corpo').innerHTML='<tr><td colspan="10" class="erro">Não consegui carregar. A função já está publicada?</td></tr>'; }
+}
+function entrarApp(){ $('#tela-login').style.display='none'; $('#tela-app').style.display='block'; carregar(); }
+function sair(){ sessionStorage.removeItem('r4f4senha'); SENHA=''; $('#tela-app').style.display='none'; $('#tela-login').style.display='block'; $('#login-erro').textContent=''; $('#senha').value=''; }
+
+$('#btn-entrar').addEventListener('click', async () => {
+  SENHA = $('#senha').value.trim(); if(!SENHA){ $('#login-erro').textContent='Digite a senha.'; return; }
+  $('#login-erro').textContent='Entrando...';
+  try { await chamar('listar'); sessionStorage.setItem('r4f4senha', SENHA); entrarApp(); }
+  catch(e){ $('#login-erro').textContent = e.message==='senha' ? 'Senha incorreta.' : 'Erro de conexão (a função já foi publicada?).'; }
+});
+$('#senha').addEventListener('keydown', (e)=>{ if(e.key==='Enter') $('#btn-entrar').click(); });
+$('#btn-sair').addEventListener('click', sair);
+$('#btn-atualizar').addEventListener('click', carregar);
+$('#busca').addEventListener('input', pintar);
+
+$('#btn-criar').addEventListener('click', async () => {
+  const b = $('#btn-criar'); b.disabled=true; b.textContent='Gerando...';
+  try {
+    const d = await chamar('criar', { quantidade: Number($('#q-qtd').value)||1, lote: $('#q-lote').value, dias: $('#q-dias').value, limite: Number($('#q-limite').value)||1 });
+    const ks = (d.criadas||[]);
+    $('#criadas').innerHTML = '<p class="dica" style="margin:12px 0 4px">Copie agora — a chave completa só aparece neste momento:</p>' +
+      ks.map(k => `<div class="chavebox"><span>${esc(k.chave)}</span><button class="mini" data-copiar="${esc(k.chave)}">Copiar</button></div>`).join('');
+    carregar();
+  } catch(e){ $('#criadas').innerHTML = '<p class="erro">'+(e.message==='senha'?'Sessão expirada.':'Não consegui criar.')+'</p>'; if(e.message==='senha') sair(); }
+  finally { b.disabled=false; b.textContent='Gerar'; }
+});
+
+document.addEventListener('click', async (e) => {
+  const cp = e.target.closest('[data-copiar]');
+  if (cp) { try{ await navigator.clipboard.writeText(cp.dataset.copiar); cp.textContent='Copiado!'; setTimeout(()=>cp.textContent='Copiar',1200);}catch(_){ } return; }
+  const b = e.target.closest('[data-ac]'); if(!b) return;
+  const ac = b.dataset.ac, id = b.dataset.id;
+  if (ac==='cancelar' && !confirm('Cancelar esta licença? O PC perde o acesso aos menus técnicos.')) return;
+  if (ac==='liberar' && !confirm('Liberar para outro PC? O vínculo atual é apagado e a chave pode ser ativada em outro PC.')) return;
+  let extra = { id };
+  if (ac==='prazo') { const v = prompt('Prazo em dias (vazio = sem prazo):',''); if (v===null) return; extra.dias = v.trim(); }
+  b.disabled=true;
+  try { const r = await chamar(ac, extra); if(r && r.ok===false && r.erro==='senha') sair(); else carregar(); }
+  catch(err){ if(err.message==='senha') sair(); else alert('Não consegui concluir.'); b.disabled=false; }
+});
+
+if (SENHA) entrarApp();
+</script>
+</body>
+</html>
