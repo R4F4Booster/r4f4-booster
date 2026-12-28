@@ -64,6 +64,7 @@
       <h2>➕ Criar chaves</h2>
       <div class="campos">
         <div><label>Quantidade</label><input id="q-qtd" type="number" value="1" min="1" max="200"></div>
+        <div><label>Cliente (opcional)</label><input id="q-cliente" placeholder="nome ou loja"></div>
         <div><label>Lote (opcional)</label><input id="q-lote" placeholder="ex.: loja-centro"></div>
         <div><label>Prazo</label><select id="q-dias"><option value="">Sem prazo</option><option value="30">30 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="730">2 anos</option></select></div>
         <div><label>Trocas de PC</label><input id="q-limite" type="number" value="1" min="1" max="9"></div>
@@ -82,10 +83,10 @@
       <div style="overflow-x:auto">
       <table>
         <thead><tr>
-          <th>Final</th><th>Status</th><th>Prazo</th><th class="esconde">Lote</th><th>PC</th>
+          <th>Final</th><th>Cliente</th><th>Status</th><th>Prazo</th><th class="esconde">Lote</th><th>PC</th>
           <th class="esconde">Trocas</th><th class="esconde">Criada</th><th class="esconde">Ativada</th><th class="esconde">Vista</th><th>Ações</th>
         </tr></thead>
-        <tbody id="corpo"><tr><td colspan="10" class="dica">Carregando...</td></tr></tbody>
+        <tbody id="corpo"><tr><td colspan="11" class="dica">Carregando...</td></tr></tbody>
       </table>
       </div>
     </div>
@@ -118,13 +119,14 @@ async function verChave(chave, final){
 
 function pintar(){
   const f = ($('#busca').value||'').toLowerCase();
-  const arr = LISTA.filter(l => !f || (l.final+' '+(l.lote||'')+' '+statusDe(l)[0]).toLowerCase().includes(f));
+  const arr = LISTA.filter(l => !f || (l.final+' '+(l.cliente||'')+' '+(l.lote||'')+' '+statusDe(l)[0]).toLowerCase().includes(f));
   $('#conta').textContent = arr.length + ' de ' + LISTA.length;
   $('#corpo').innerHTML = arr.map(l => {
     const [st,cls] = statusDe(l);
     const acCancel = l.cancelada ? `<button class="mini" data-ac="reativar" data-id="${l.id}">Reativar</button>` : `<button class="mini" data-ac="cancelar" data-id="${l.id}">Cancelar</button>`;
     return `<tr>
       <td><b>${esc(l.final)}</b></td>
+      <td>${esc(l.cliente||'—')}</td>
       <td><span class="selo ${cls}">${st}</span></td>
       <td>${esc(prazoTxt(l))}</td>
       <td class="esconde">${esc(l.lote||'—')}</td>
@@ -136,14 +138,15 @@ function pintar(){
       <td><div class="acoesrow">${l.chave ? `<button class="mini" data-chave="${esc(l.chave)}" data-final="${esc(l.final)}">📤 Chave</button>` : ''}${acCancel}
         <button class="mini" data-ac="liberar" data-id="${l.id}">Liberar PC</button>
         <button class="mini" data-ac="prazo" data-id="${l.id}">Prazo</button>
+        <button class="mini" data-cli-id="${l.id}" data-cli-nome="${esc(l.cliente||'')}">Cliente</button>
       </div></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" class="dica">Nenhuma licença.</td></tr>';
+  }).join('') || '<tr><td colspan="11" class="dica">Nenhuma licença.</td></tr>';
 }
 
 async function carregar(){
   try { const d = await chamar('listar'); LISTA = d.licencas||[]; pintar(); }
-  catch(e){ if(e.message==='senha'){ sair(); } else $('#corpo').innerHTML='<tr><td colspan="10" class="erro">Não consegui carregar. A função já está publicada?</td></tr>'; }
+  catch(e){ if(e.message==='senha'){ sair(); } else $('#corpo').innerHTML='<tr><td colspan="11" class="erro">Não consegui carregar. A função já está publicada?</td></tr>'; }
 }
 function entrarApp(){ $('#tela-login').style.display='none'; $('#tela-app').style.display='block'; carregar(); }
 function sair(){ sessionStorage.removeItem('r4f4senha'); SENHA=''; $('#tela-app').style.display='none'; $('#tela-login').style.display='block'; $('#login-erro').textContent=''; $('#senha').value=''; }
@@ -162,7 +165,7 @@ $('#busca').addEventListener('input', pintar);
 $('#btn-criar').addEventListener('click', async () => {
   const b = $('#btn-criar'); b.disabled=true; b.textContent='Gerando...';
   try {
-    const d = await chamar('criar', { quantidade: Number($('#q-qtd').value)||1, lote: $('#q-lote').value, dias: $('#q-dias').value, limite: Number($('#q-limite').value)||1 });
+    const d = await chamar('criar', { quantidade: Number($('#q-qtd').value)||1, cliente: $('#q-cliente').value, lote: $('#q-lote').value, dias: $('#q-dias').value, limite: Number($('#q-limite').value)||1 });
     const ks = (d.criadas||[]);
     $('#criadas').innerHTML = '<p class="dica" style="margin:12px 0 4px">Copie agora — a chave completa só aparece neste momento:</p>' +
       ks.map(k => `<div class="chavebox"><span>${esc(k.chave)}</span><button class="mini" data-copiar="${esc(k.chave)}">Copiar</button><button class="mini" data-chave="${esc(k.chave)}" data-final="${esc(k.final||'')}">📤 Enviar</button></div>`).join('');
@@ -176,6 +179,8 @@ document.addEventListener('click', async (e) => {
   if (cp) { try{ await navigator.clipboard.writeText(cp.dataset.copiar); cp.textContent='Copiado!'; setTimeout(()=>cp.textContent='Copiar',1200);}catch(_){ } return; }
   const cv = e.target.closest('[data-chave]');
   if (cv) { verChave(cv.dataset.chave, cv.dataset.final); return; }
+  const ce = e.target.closest('[data-cli-id]');
+  if (ce) { const nome = prompt('Para quem é esta chave? (vazio = ninguém)', ce.dataset.cliNome || ''); if (nome === null) return; try { const r = await chamar('cliente', { id: ce.dataset.cliId, cliente: nome.trim() }); if (r && r.ok === false && r.erro === 'senha') sair(); else carregar(); } catch (err) { if (err.message === 'senha') sair(); else alert('Não consegui salvar o cliente.'); } return; }
   const b = e.target.closest('[data-ac]'); if(!b) return;
   const ac = b.dataset.ac, id = b.dataset.id;
   if (ac==='cancelar' && !confirm('Cancelar esta licença? O PC perde o acesso aos menus técnicos.')) return;
