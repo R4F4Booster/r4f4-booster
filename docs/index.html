@@ -109,6 +109,12 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,(c)=>({'&':'&amp;
 function dt(s){ if(!s) return '—'; const d=new Date(s); return isNaN(d)?'—':d.toLocaleDateString('pt-BR'); }
 function prazoTxt(l){ return l.dias ? l.dias+' dias' : 'Sem prazo'; }
 function statusDe(l){ if(l.cancelada) return ['Cancelada','off']; if(l.vinculado) return ['Ativa','ok']; return ['Livre','livre']; }
+async function verChave(chave, final){
+  const txt = 'Chave de ativação do R4F4 Booster:\n' + chave;
+  if (navigator.share) { try { await navigator.share({ title:'Chave R4F4 Booster', text: txt }); return; } catch(_){ } }
+  try { await navigator.clipboard.writeText(chave); } catch(_){ }
+  if (confirm('Chave ' + (final||'') + ':\n\n' + chave + '\n\n(copiada) Abrir o WhatsApp para enviar?')) window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
 
 function pintar(){
   const f = ($('#busca').value||'').toLowerCase();
@@ -127,7 +133,7 @@ function pintar(){
       <td class="esconde">${dt(l.criada)}</td>
       <td class="esconde">${dt(l.ativada)}</td>
       <td class="esconde">${dt(l.vista)}</td>
-      <td><div class="acoesrow">${acCancel}
+      <td><div class="acoesrow">${l.chave ? `<button class="mini" data-chave="${esc(l.chave)}" data-final="${esc(l.final)}">📤 Chave</button>` : ''}${acCancel}
         <button class="mini" data-ac="liberar" data-id="${l.id}">Liberar PC</button>
         <button class="mini" data-ac="prazo" data-id="${l.id}">Prazo</button>
       </div></td>
@@ -159,7 +165,7 @@ $('#btn-criar').addEventListener('click', async () => {
     const d = await chamar('criar', { quantidade: Number($('#q-qtd').value)||1, lote: $('#q-lote').value, dias: $('#q-dias').value, limite: Number($('#q-limite').value)||1 });
     const ks = (d.criadas||[]);
     $('#criadas').innerHTML = '<p class="dica" style="margin:12px 0 4px">Copie agora — a chave completa só aparece neste momento:</p>' +
-      ks.map(k => `<div class="chavebox"><span>${esc(k.chave)}</span><button class="mini" data-copiar="${esc(k.chave)}">Copiar</button></div>`).join('');
+      ks.map(k => `<div class="chavebox"><span>${esc(k.chave)}</span><button class="mini" data-copiar="${esc(k.chave)}">Copiar</button><button class="mini" data-chave="${esc(k.chave)}" data-final="${esc(k.final||'')}">📤 Enviar</button></div>`).join('');
     carregar();
   } catch(e){ $('#criadas').innerHTML = '<p class="erro">'+(e.message==='senha'?'Sessão expirada.':'Não consegui criar.')+'</p>'; if(e.message==='senha') sair(); }
   finally { b.disabled=false; b.textContent='Gerar'; }
@@ -168,6 +174,8 @@ $('#btn-criar').addEventListener('click', async () => {
 document.addEventListener('click', async (e) => {
   const cp = e.target.closest('[data-copiar]');
   if (cp) { try{ await navigator.clipboard.writeText(cp.dataset.copiar); cp.textContent='Copiado!'; setTimeout(()=>cp.textContent='Copiar',1200);}catch(_){ } return; }
+  const cv = e.target.closest('[data-chave]');
+  if (cv) { verChave(cv.dataset.chave, cv.dataset.final); return; }
   const b = e.target.closest('[data-ac]'); if(!b) return;
   const ac = b.dataset.ac, id = b.dataset.id;
   if (ac==='cancelar' && !confirm('Cancelar esta licença? O PC perde o acesso aos menus técnicos.')) return;
